@@ -6,43 +6,43 @@
                 <!-- Edelweiss Logo - Geometric concentric circles -->
                 
                 <!-- Outermost ring: · (smallest dots) -->
-                <circle cx="-30" cy="0" r="1" fill="#1a1a1a"/>
-                <circle cx="30" cy="0" r="1" fill="#1a1a1a"/>
-                <circle cx="0" cy="-30" r="1" fill="#1a1a1a"/>
-                <circle cx="0" cy="30" r="1" fill="#1a1a1a"/>
-                <circle cx="-20" cy="-20" r="1" fill="#1a1a1a"/>
-                <circle cx="20" cy="-20" r="1" fill="#1a1a1a"/>
-                <circle cx="-20" cy="20" r="1" fill="#1a1a1a"/>
-                <circle cx="20" cy="20" r="1" fill="#1a1a1a"/>
-                
+                <circle cx="-30" cy="0" r="1" fill="#cccccc"/>
+                <circle cx="30" cy="0" r="1" fill="#cccccc"/>
+                <circle cx="0" cy="-30" r="1" fill="#cccccc"/>
+                <circle cx="0" cy="30" r="1" fill="#cccccc"/>
+                <circle cx="-20" cy="-20" r="1" fill="#cccccc"/>
+                <circle cx="20" cy="-20" r="1" fill="#cccccc"/>
+                <circle cx="-20" cy="20" r="1" fill="#cccccc"/>
+                <circle cx="20" cy="20" r="1" fill="#cccccc"/>
+
                 <!-- Second ring: ∘ (small circles) -->
-                <circle cx="-20" cy="-10" r="2" fill="#333"/>
-                <circle cx="20" cy="-10" r="2" fill="#333"/>
-                <circle cx="-20" cy="10" r="2" fill="#333"/>
-                <circle cx="20" cy="10" r="2" fill="#333"/>
-                <circle cx="-10" cy="-20" r="2" fill="#333"/>
-                <circle cx="10" cy="-20" r="2" fill="#333"/>
-                <circle cx="-10" cy="20" r="2" fill="#333"/>
-                <circle cx="10" cy="20" r="2" fill="#333"/>
-                
+                <circle cx="-20" cy="-10" r="2" fill="#999999"/>
+                <circle cx="20" cy="-10" r="2" fill="#999999"/>
+                <circle cx="-20" cy="10" r="2" fill="#999999"/>
+                <circle cx="20" cy="10" r="2" fill="#999999"/>
+                <circle cx="-10" cy="-20" r="2" fill="#999999"/>
+                <circle cx="10" cy="-20" r="2" fill="#999999"/>
+                <circle cx="-10" cy="20" r="2" fill="#999999"/>
+                <circle cx="10" cy="20" r="2" fill="#999999"/>
+
                 <!-- Third ring: ○ (medium circles) -->
-                <circle cx="-20" cy="0" r="3.5" fill="#555"/>
-                <circle cx="20" cy="0" r="3.5" fill="#555"/>
-                <circle cx="0" cy="-20" r="3.5" fill="#555"/>
-                <circle cx="0" cy="20" r="3.5" fill="#555"/>
-                <circle cx="-10" cy="-10" r="3.5" fill="#555"/>
-                <circle cx="10" cy="-10" r="3.5" fill="#555"/>
-                <circle cx="-10" cy="10" r="3.5" fill="#555"/>
-                <circle cx="10" cy="10" r="3.5" fill="#555"/>
-                
+                <circle cx="-20" cy="0" r="3.5" fill="#666666"/>
+                <circle cx="20" cy="0" r="3.5" fill="#666666"/>
+                <circle cx="0" cy="-20" r="3.5" fill="#666666"/>
+                <circle cx="0" cy="20" r="3.5" fill="#666666"/>
+                <circle cx="-10" cy="-10" r="3.5" fill="#666666"/>
+                <circle cx="10" cy="-10" r="3.5" fill="#666666"/>
+                <circle cx="-10" cy="10" r="3.5" fill="#666666"/>
+                <circle cx="10" cy="10" r="3.5" fill="#666666"/>
+
                 <!-- Fourth ring: ◎ (larger circles) -->
-                <circle cx="-10" cy="0" r="5" fill="#777"/>
-                <circle cx="10" cy="0" r="5" fill="#777"/>
-                <circle cx="0" cy="-10" r="5" fill="#777"/>
-                <circle cx="0" cy="10" r="5" fill="#777"/>
-                
+                <circle cx="-10" cy="0" r="5" fill="#444444"/>
+                <circle cx="10" cy="0" r="5" fill="#444444"/>
+                <circle cx="0" cy="-10" r="5" fill="#444444"/>
+                <circle cx="0" cy="10" r="5" fill="#444444"/>
+
                 <!-- Center: ● (largest, filled) -->
-                <circle cx="0" cy="0" r="7" fill="#1a1a1a"/>
+                <circle cx="0" cy="0" r="7" fill="#0a0a0a"/>
             </svg>
         </div>
         <div class="brand-mark" id="brandMark" data-text="SwissKeyboard" data-i18n="nav.brand">SwissKeyboard</div>
@@ -51,37 +51,6 @@
 </header>
 
 <style>
-/* Alliance No.2 - Colophon Foundry */
-/* Add your font files to a /fonts folder and uncomment below */
-/*
-@font-face {
-    font-family: 'Alliance No.2';
-    src: url('/fonts/AllianceNo2-Regular.woff2') format('woff2'),
-         url('/fonts/AllianceNo2-Regular.woff') format('woff');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Alliance No.2';
-    src: url('/fonts/AllianceNo2-Medium.woff2') format('woff2'),
-         url('/fonts/AllianceNo2-Medium.woff') format('woff');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Alliance No.2';
-    src: url('/fonts/AllianceNo2-SemiBold.woff2') format('woff2'),
-         url('/fonts/AllianceNo2-SemiBold.woff') format('woff');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-*/
-
 .minimal-header {
     position: fixed;
     top: 0;
@@ -109,14 +78,15 @@
 .brand-logo {
     width: 56px;
     height: 56px;
-    background: #fff;
-    border: 3px solid #1a1a1a;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 4px;
-    transition: all 0.3s ease;
+    transition: border-color 150ms ease;
     box-sizing: border-box;
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
 }
 
 .brand-logo svg {
@@ -125,42 +95,35 @@
 }
 
 .brand-logo:hover {
-    border-color: #DC0018;
+    border-color: var(--color-text-muted);
 }
 
 .brand-mark {
-    font-family: 'Alliance No.2', 'Alliance No 2', 'Alliance', 'Inter', 'Helvetica Neue', 'Arial', sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #1a1a1a;
+    color: var(--color-text-primary);
     cursor: pointer;
-    transition: all 0.3s ease;
-    /* Match page aesthetic */
-    background: #fff;
+    transition: border-color 150ms ease;
+    background: var(--color-surface);
     padding: 12px 20px;
-    border: 3px solid #1a1a1a;
+    border: 1px solid var(--color-border);
     border-left: none;
     position: relative;
     display: flex;
     align-items: center;
     white-space: nowrap;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .brand-mark::before {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: #DC0018;
+    display: none;
 }
 
-/* Hover effect */
 .brand-mark:hover {
-    border-color: #DC0018;
+    border-color: var(--color-text-muted);
 }
 
 /* Fade slightly on scroll */
@@ -174,7 +137,7 @@
     transform: scale(0.9);
 }
 
-/* Language Switcher Styles - Matches brand aesthetic */
+/* Language Switcher */
 .language-switcher {
     position: absolute;
     right: 32px;
@@ -189,33 +152,35 @@
     align-items: center;
     gap: 6px;
     padding: 12px 16px;
-    background: #fff;
-    border: 3px solid #1a1a1a;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     cursor: pointer;
-    transition: all 0.2s ease;
-    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    transition: border-color 150ms ease;
+    font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    border-radius: var(--radius-sm);
 }
 
 .lang-current:hover {
-    border-color: #DC0018;
+    border-color: var(--color-text-muted);
 }
 
 .language-switcher.open .lang-current {
-    border-color: #DC0018;
-    border-bottom-color: #fff;
+    border-color: var(--color-text-muted);
+    border-bottom-color: var(--color-surface);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
 .lang-code {
-    color: #1a1a1a;
+    color: var(--color-text-primary);
 }
 
 .lang-arrow {
     transition: transform 0.2s ease;
-    color: #1a1a1a;
+    color: var(--color-text-muted);
     font-size: 8px;
 }
 
@@ -225,17 +190,18 @@
 
 .lang-dropdown {
     position: absolute;
-    top: calc(100% - 3px);
+    top: calc(100% - 1px);
     right: 0;
     left: 0;
-    background: #fff;
-    border: 3px solid #DC0018;
+    background: var(--color-surface);
+    border: 1px solid var(--color-text-muted);
     border-top: none;
     overflow: hidden;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
     transition: all 0.15s ease;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 .language-switcher.open .lang-dropdown {
@@ -249,17 +215,17 @@
     width: 100%;
     padding: 10px 16px;
     border: none;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--color-border);
     background: transparent;
     cursor: pointer;
-    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     letter-spacing: 0.05em;
     text-align: left;
     text-transform: uppercase;
     transition: all 0.15s ease;
-    color: #1a1a1a;
+    color: var(--color-text-body);
 }
 
 .lang-option:last-child {
@@ -267,14 +233,14 @@
 }
 
 .lang-option:hover {
-    background: #1a1a1a;
-    color: #fff;
+    background: var(--color-surface-hover);
+    color: var(--color-text-primary);
 }
 
 .lang-option.active {
-    background: #DC0018;
-    color: #fff;
-    font-weight: 600;
+    background: var(--color-text-primary);
+    color: var(--color-bg);
+    font-weight: var(--weight-semibold);
 }
 
 .lang-name {
@@ -286,26 +252,20 @@
         height: 64px;
         padding: 0 24px;
     }
-    
+
     .brand-logo {
         width: 40px;
-        border-width: 2px;
         padding: 6px;
     }
-    
+
     .brand-logo svg {
         width: 22px;
         height: 22px;
     }
-    
+
     .brand-mark {
         font-size: 11px;
         padding: 10px 14px;
-        border-width: 2px;
-    }
-    
-    .brand-mark::before {
-        width: 3px;
     }
 
     .language-switcher {
@@ -314,9 +274,8 @@
 
     .lang-current {
         padding: 10px 12px;
-        border-width: 2px;
     }
-    
+
     .lang-option {
         padding: 8px 12px;
     }
@@ -327,24 +286,20 @@
         height: 56px;
         padding: 0 12px;
     }
-    
+
     .brand-logo {
         width: 32px;
         padding: 4px;
     }
-    
+
     .brand-logo svg {
         width: 18px;
         height: 18px;
     }
-    
+
     .brand-mark {
         font-size: 10px;
         padding: 8px 12px;
-    }
-    
-    .brand-mark::before {
-        width: 2px;
     }
 
     .language-switcher {
@@ -355,11 +310,7 @@
         padding: 8px 10px;
         font-size: 10px;
     }
-    
-    .lang-dropdown {
-        border-width: 2px;
-    }
-    
+
     .lang-option {
         padding: 8px 10px;
         font-size: 10px;
