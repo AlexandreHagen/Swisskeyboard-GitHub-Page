@@ -18,8 +18,8 @@
 </script>
 
 <header class="fixed top-0 left-0 right-0 h-[72px] flex items-center justify-between px-8 z-40 pointer-events-none bg-transparent">
-  <!-- Brand -->
-  <button onclick={() => goTo('home')} class="pointer-events-auto flex items-stretch gap-0">
+  <!-- Brand — links back to main site -->
+  <a href="/" class="pointer-events-auto flex items-stretch gap-0 no-underline text-inherit">
     <div class="w-[48px] h-[48px] bg-sk-surface border border-sk-border flex items-center justify-center p-1 rounded-l-sm transition-colors hover:border-sk-text-muted">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -35 70 70" class="w-full h-full">
         <circle cx="-30" cy="0" r="1" fill="#cccccc"/>
@@ -53,10 +53,13 @@
         <circle cx="0" cy="0" r="7" fill="#0a0a0a"/>
       </svg>
     </div>
-    <div class="bg-sk-surface border border-sk-border border-l-0 px-4 py-2 flex items-center rounded-r-sm transition-colors hover:border-sk-text-muted">
-      <span class="label-mono text-sk-text-primary">Quiz</span>
+    <div class="bg-sk-surface border border-sk-border border-l-0 px-4 py-2 flex items-center transition-colors hover:border-sk-text-muted">
+      <span class="label-mono text-sk-text-primary">SwissKeyboard</span>
     </div>
-  </button>
+    <div class="bg-sk-text-primary border border-sk-text-primary border-l-0 px-3 py-2 flex items-center rounded-r-sm">
+      <span class="label-mono text-sk-bg">Quiz</span>
+    </div>
+  </a>
 
   <!-- Desktop nav -->
   <nav class="hidden md:flex items-center gap-0 pointer-events-auto">
