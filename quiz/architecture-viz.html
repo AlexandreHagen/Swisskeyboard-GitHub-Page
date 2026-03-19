@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Schwizerdütsch Quiz — Architecture</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #e94560, #f5c518);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { text-align: center; color: #888; margin-bottom: 48px; font-size: 0.95rem; }
+
+  /* ── SVG canvas ── */
+  svg { width: 100%; height: auto; display: block; }
+  .layer-label {
+    font-size: 11px;
+    fill: #666;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  .box {
+    rx: 14;
+    ry: 14;
+    stroke-width: 1.5;
+    transition: filter 0.3s;
+  }
+  .box:hover { filter: brightness(1.25) drop-shadow(0 0 12px rgba(233,69,96,0.3)); }
+  .box-label { font-size: 13px; font-weight: 600; fill: #fff; text-anchor: middle; }
+  .box-sub   { font-size: 10px; fill: #aaa; text-anchor: middle; }
+  .box-icon  { font-size: 20px; text-anchor: middle; }
+
+  .arrow { stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+  .arrow-label { font-size: 9px; fill: #777; text-anchor: middle; }
+
+  /* ── Legend ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin-top: 40px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #999; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+  /* ── Status cards ── */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+  }
+  .status-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+  .status-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .status-card .label { font-size: 0.85rem; color: #aaa; margin-bottom: 4px; }
+  .status-card .value { font-size: 1.5rem; font-weight: 700; }
+  .status-card .value.done { color: #2ecc71; }
+  .status-card .value.wip  { color: #f5c518; }
+  .status-card .value.todo { color: #e94560; }
+
+  /* flow section */
+  .flow-section { margin-top: 56px; }
+  .flow-section h2 { font-size: 1.3rem; margin-bottom: 24px; text-align: center; color: #ccc; }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .flow-step {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .flow-step .step-icon { font-size: 1.5rem; }
+  .flow-step .step-label { font-size: 0.75rem; color: #bbb; margin-top: 6px; }
+  .flow-arrow { color: #555; font-size: 1.4rem; padding: 0 4px; }
+
+  /* dep graph */
+  .dep-section { margin-top: 56px; }
+  .dep-section h2 { font-size: 1.3rem; margin-bottom: 24px; text-align: center; color: #ccc; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="container">
+
+  <h1>🇨🇭 Schwizerdütsch Quiz — Architecture</h1>
+  <p class="subtitle">Gamified factoid quiz for crowdsourcing Swiss German voice + text data</p>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- MAIN ARCHITECTURE DIAGRAM (SVG)             -->
+  <!-- ════════════════════════════════════════════ -->
+  <svg viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#555" />
+      </marker>
+      <linearGradient id="gClient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e94560" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#e94560" stop-opacity="0.08"/>
+      </linearGradient>
+      <linearGradient id="gSupabase" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3ecf8e" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#3ecf8e" stop-opacity="0.06"/>
+      </linearGradient>
+      <linearGradient id="gPipeline" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f5c518" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#f5c518" stop-opacity="0.06"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Layer backgrounds -->
+    <rect x="20" y="30" width="960" height="200" fill="url(#gClient)" class="box" stroke="#e94560" stroke-opacity="0.3"/>
+    <rect x="20" y="270" width="960" height="240" fill="url(#gSupabase)" class="box" stroke="#3ecf8e" stroke-opacity="0.3"/>
+    <rect x="20" y="550" width="960" height="140" fill="url(#gPipeline)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+
+    <!-- Layer labels -->
+    <text x="50" y="56" class="layer-label" fill="#e94560">Frontend — GitHub Pages (SPA)</text>
+    <text x="50" y="296" class="layer-label" fill="#3ecf8e">Backend — Supabase</text>
+    <text x="50" y="576" class="layer-label" fill="#f5c518">Offline — Data Pipeline</text>
+
+    <!-- ── CLIENT LAYER ── -->
+    <!-- Svelte App -->
+    <rect x="60" y="75" width="140" height="70" fill="rgba(233,69,96,0.12)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+    <text x="130" y="102" class="box-icon">⚡</text>
+    <text x="130" y="122" class="box-label">Svelte + Vite</text>
+    <text x="130" y="136" class="box-sub">SPA, Tailwind</text>
+
+    <!-- Quiz Engine -->
+    <rect x="230" y="75" width="140" height="70" fill="rgba(233,69,96,0.12)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+    <text x="300" y="102" class="box-icon">🎮</text>
+    <text x="300" y="122" class="box-label">Quiz Engine</text>
+    <text x="300" y="136" class="box-sub">10Q sessions, XP</text>
+
+    <!-- Voice Recorder -->
+    <rect x="400" y="75" width="160" height="70" fill="rgba(233,69,96,0.12)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+    <text x="480" y="102" class="box-icon">🎤</text>
+    <text x="480" y="122" class="box-label">Voice Recorder</text>
+    <text x="480" y="136" class="box-sub">MediaRecorder + Web Audio</text>
+
+    <!-- Typed Input -->
+    <rect x="590" y="75" width="140" height="70" fill="rgba(233,69,96,0.12)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+    <text x="660" y="102" class="box-icon">⌨️</text>
+    <text x="660" y="122" class="box-label">Typed Input</text>
+    <text x="660" y="136" class="box-sub">Fuzzy match, i18n</text>
+
+    <!-- Gamification -->
+    <rect x="760" y="75" width="140" height="70" fill="rgba(233,69,96,0.12)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+    <text x="830" y="102" class="box-icon">🏆</text>
+    <text x="830" y="122" class="box-label">Gamification</text>
+    <text x="830" y="136" class="box-sub">XP, streaks, badges</text>
+
+    <!-- Client sub-row: pages -->
+    <rect x="60" y="160" width="120" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="120" y="183" class="box-label" font-size="11">/ Home</text>
+    <text x="120" y="198" class="box-sub">/quiz /result</text>
+
+    <rect x="200" y="160" width="120" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="260" y="183" class="box-label" font-size="11">/leaderboard</text>
+    <text x="260" y="198" class="box-sub">3 scopes</text>
+
+    <rect x="340" y="160" width="120" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="400" y="183" class="box-label" font-size="11">/profile</text>
+    <text x="400" y="198" class="box-sub">stats, settings</text>
+
+    <rect x="480" y="160" width="120" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="540" y="183" class="box-label" font-size="11">/about</text>
+    <text x="540" y="198" class="box-sub">transparency</text>
+
+    <rect x="620" y="160" width="120" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="680" y="183" class="box-label" font-size="11">/datenschutz</text>
+    <text x="680" y="198" class="box-sub">FADP/DSG</text>
+
+    <rect x="760" y="160" width="140" height="50" fill="rgba(255,255,255,0.04)" class="box" stroke="rgba(255,255,255,0.15)"/>
+    <text x="830" y="183" class="box-label" font-size="11">Onboarding</text>
+    <text x="830" y="198" class="box-sub">consent, dialect, mic</text>
+
+    <!-- ── ARROWS: Client → Supabase ── -->
+    <path d="M 200 230 L 200 310" class="arrow" stroke="#888"/>
+    <text x="170" y="275" class="arrow-label">REST</text>
+
+    <path d="M 480 230 L 560 310" class="arrow" stroke="#888"/>
+    <text x="535" y="275" class="arrow-label">Audio upload</text>
+
+    <path d="M 750 230 L 750 310" class="arrow" stroke="#888"/>
+    <text x="785" y="275" class="arrow-label">JWT auth</text>
+
+    <!-- ── SUPABASE LAYER ── -->
+    <!-- Auth -->
+    <rect x="60" y="310" width="180" height="80" fill="rgba(62,207,142,0.1)" class="box" stroke="#3ecf8e" stroke-opacity="0.4"/>
+    <text x="150" y="340" class="box-icon">🔐</text>
+    <text x="150" y="362" class="box-label">Auth</text>
+    <text x="150" y="378" class="box-sub">Google OAuth + Anonymous</text>
+
+    <!-- Postgres -->
+    <rect x="270" y="310" width="200" height="80" fill="rgba(62,207,142,0.1)" class="box" stroke="#3ecf8e" stroke-opacity="0.4"/>
+    <text x="370" y="340" class="box-icon">🐘</text>
+    <text x="370" y="360" class="box-label">PostgreSQL</text>
+    <text x="370" y="376" class="box-sub">profiles, questions,</text>
+    <text x="370" y="388" class="box-sub">responses, achievements</text>
+
+    <!-- Storage -->
+    <rect x="500" y="310" width="180" height="80" fill="rgba(62,207,142,0.1)" class="box" stroke="#3ecf8e" stroke-opacity="0.4"/>
+    <text x="590" y="340" class="box-icon">📦</text>
+    <text x="590" y="362" class="box-label">Storage (S3)</text>
+    <text x="590" y="378" class="box-sub">WebM/Opus audio blobs</text>
+
+    <!-- Edge Functions -->
+    <rect x="710" y="310" width="200" height="80" fill="rgba(62,207,142,0.1)" class="box" stroke="#3ecf8e" stroke-opacity="0.4"/>
+    <text x="810" y="340" class="box-icon">⚙️</text>
+    <text x="810" y="360" class="box-label">Edge Functions</text>
+    <text x="810" y="376" class="box-sub">start-session, submit,</text>
+    <text x="810" y="388" class="box-sub">leaderboard</text>
+
+    <!-- RLS badge -->
+    <rect x="270" y="410" width="200" height="36" fill="rgba(62,207,142,0.06)" class="box" stroke="#3ecf8e" stroke-opacity="0.2"/>
+    <text x="370" y="433" class="box-sub" fill="#3ecf8e">🛡️ Row Level Security (RLS)</text>
+
+    <!-- Edge → Postgres arrow -->
+    <path d="M 710 360 L 470 360" class="arrow" stroke="#3ecf8e" stroke-opacity="0.5"/>
+
+    <!-- Edge → Storage arrow -->
+    <path d="M 710 370 L 680 370" class="arrow" stroke="#3ecf8e" stroke-opacity="0.5"/>
+
+    <!-- Supabase detail boxes -->
+    <rect x="60" y="460" width="280" height="40" fill="rgba(255,255,255,0.03)" class="box" stroke="rgba(255,255,255,0.08)"/>
+    <text x="200" y="485" class="box-sub">📊 9 dialects × 8 categories × 200+ questions</text>
+
+    <rect x="370" y="460" width="280" height="40" fill="rgba(255,255,255,0.03)" class="box" stroke="rgba(255,255,255,0.08)"/>
+    <text x="510" y="485" class="box-sub">🎯 Question selection: 50% undersampled / 30% fresh / 20% revisit</text>
+
+    <rect x="680" y="460" width="230" height="40" fill="rgba(255,255,255,0.03)" class="box" stroke="rgba(255,255,255,0.08)"/>
+    <text x="795" y="485" class="box-sub">⏱️ Rate limit: 200 submissions/day</text>
+
+    <!-- ── ARROWS: Supabase → Pipeline ── -->
+    <path d="M 370 500 L 370 590" class="arrow" stroke="#f5c518" stroke-opacity="0.5" stroke-dasharray="6,4"/>
+    <text x="400" y="550" class="arrow-label" fill="#f5c518">async batch</text>
+
+    <path d="M 590 390 L 590 590" class="arrow" stroke="#f5c518" stroke-opacity="0.5" stroke-dasharray="6,4"/>
+    <text x="625" y="505" class="arrow-label" fill="#f5c518">audio files</text>
+
+    <!-- ── PIPELINE LAYER ── -->
+    <rect x="60" y="590" width="200" height="70" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+    <text x="160" y="618" class="box-icon">🔊</text>
+    <text x="160" y="638" class="box-label">Audio Normalize</text>
+    <text x="160" y="652" class="box-sub">WebM→16kHz mono WAV</text>
+
+    <rect x="290" y="590" width="180" height="70" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+    <text x="380" y="618" class="box-icon">✅</text>
+    <text x="380" y="638" class="box-label">QA Checks</text>
+    <text x="380" y="652" class="box-sub">SNR, duration, duplicates</text>
+
+    <rect x="500" y="590" width="180" height="70" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+    <text x="590" y="618" class="box-icon">📤</text>
+    <text x="590" y="638" class="box-label">Dataset Export</text>
+    <text x="590" y="652" class="box-sub">Kaldi / Whisper format</text>
+
+    <rect x="710" y="590" width="200" height="70" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+    <text x="810" y="618" class="box-icon">📁</text>
+    <text x="810" y="636" class="box-label">Train/Dev/Test</text>
+    <text x="810" y="652" class="box-sub">80/10/10, by dialect</text>
+
+    <!-- Pipeline arrows -->
+    <path d="M 260 625 L 290 625" class="arrow" stroke="#f5c518" stroke-opacity="0.5"/>
+    <path d="M 470 625 L 500 625" class="arrow" stroke="#f5c518" stroke-opacity="0.5"/>
+    <path d="M 680 625 L 710 625" class="arrow" stroke="#f5c518" stroke-opacity="0.5"/>
+  </svg>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- LEGEND                                       -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#e94560"></div>Frontend (Svelte SPA)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3ecf8e"></div>Supabase Backend</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f5c518"></div>Offline Pipeline</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#888"></div>API / Data Flow</div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- BUILD STATUS                                 -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="status-grid">
+    <div class="status-card">
+      <div class="icon">📁</div>
+      <div class="label">Files Created</div>
+      <div class="value done">38</div>
+    </div>
+    <div class="status-card">
+      <div class="icon">🧩</div>
+      <div class="label">Svelte Components</div>
+      <div class="value done">14</div>
+    </div>
+    <div class="status-card">
+      <div class="icon">⚙️</div>
+      <div class="label">Edge Functions</div>
+      <div class="value done">3</div>
+    </div>
+    <div class="status-card">
+      <div class="icon">🗄️</div>
+      <div class="label">DB Tables</div>
+      <div class="value done">5</div>
+    </div>
+    <div class="status-card">
+      <div class="icon">❓</div>
+      <div class="label">Seed Questions</div>
+      <div class="value todo">0 / 200</div>
+    </div>
+    <div class="status-card">
+      <div class="icon">🏗️</div>
+      <div class="label">Build</div>
+      <div class="value wip">Pending</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- USER SESSION FLOW                            -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="flow-section">
+    <h2>👤 User Session Flow</h2>
+    <div class="flow-row">
+      <div class="flow-step"><div class="step-icon">📝</div><div class="step-label">Consent</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-icon">🗣️</div><div class="step-label">Dialect</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-icon">🎙️</div><div class="step-label">Mic Access</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:#e94560"><div class="step-icon">❓</div><div class="step-label">Question ×10</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-icon">🎤 ⌨️</div><div class="step-label">Voice / Type</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-icon">✅</div><div class="step-label">Answer Reveal</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:#f5c518"><div class="step-icon">🏆</div><div class="step-label">Results + XP</div></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><div class="step-icon">🔄</div><div class="step-label">Nomal?</div></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- DATA MODEL                                   -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="dep-section">
+    <h2>🗄️ Data Model</h2>
+    <svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg">
+      <!-- profiles -->
+      <rect x="60" y="20" width="200" height="160" fill="rgba(62,207,142,0.08)" class="box" stroke="#3ecf8e" stroke-opacity="0.4"/>
+      <text x="160" y="48" class="box-label" fill="#3ecf8e">profiles</text>
+      <text x="80" y="70" font-size="10" fill="#999">id (uuid, PK)</text>
+      <text x="80" y="85" font-size="10" fill="#999">display_name</text>
+      <text x="80" y="100" font-size="10" fill="#999">dialect (enum)</text>
+      <text x="80" y="115" font-size="10" fill="#999">canton</text>
+      <text x="80" y="130" font-size="10" fill="#f5c518">xp (int)</text>
+      <text x="80" y="145" font-size="10" fill="#f5c518">streak_days</text>
+      <text x="80" y="160" font-size="10" fill="#999">streak_last (date)</text>
+
+      <!-- questions -->
+      <rect x="400" y="20" width="200" height="175" fill="rgba(233,69,96,0.08)" class="box" stroke="#e94560" stroke-opacity="0.4"/>
+      <text x="500" y="48" class="box-label" fill="#e94560">questions</text>
+      <text x="420" y="70" font-size="10" fill="#999">id (uuid, PK)</text>
+      <text x="420" y="85" font-size="10" fill="#999">category (8 types)</text>
+      <text x="420" y="100" font-size="10" fill="#999">difficulty (1-3)</text>
+      <text x="420" y="115" font-size="10" fill="#999">prompt_de / prompt_ch</text>
+      <text x="420" y="130" font-size="10" fill="#e94560">answer + answer_alts[]</text>
+      <text x="420" y="145" font-size="10" fill="#999">fun_fact</text>
+      <text x="420" y="160" font-size="10" fill="#999">media_url</text>
+      <text x="420" y="175" font-size="10" fill="#999">active (bool)</text>
+
+      <!-- responses -->
+      <rect x="200" y="220" width="300" height="90" fill="rgba(52,152,219,0.08)" class="box" stroke="#3498db" stroke-opacity="0.4"/>
+      <text x="350" y="248" class="box-label" fill="#3498db">responses</text>
+      <text x="220" y="268" font-size="10" fill="#999">user_id (FK) → profiles</text>
+      <text x="220" y="283" font-size="10" fill="#999">question_id (FK) → questions</text>
+      <text x="220" y="298" font-size="10" fill="#3498db">audio_path | typed_text | input_mode | is_correct | dialect</text>
+
+      <!-- achievements -->
+      <rect x="700" y="20" width="200" height="120" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.4"/>
+      <text x="800" y="48" class="box-label" fill="#f5c518">achievements</text>
+      <text x="720" y="70" font-size="10" fill="#999">id (text, PK)</text>
+      <text x="720" y="85" font-size="10" fill="#999">title_de / title_ch</text>
+      <text x="720" y="100" font-size="10" fill="#999">icon (emoji)</text>
+      <text x="720" y="115" font-size="10" fill="#f5c518">xp_reward</text>
+
+      <!-- user_achievements -->
+      <rect x="650" y="220" width="250" height="60" fill="rgba(245,197,24,0.06)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+      <text x="775" y="248" class="box-label" fill="#f5c518" font-size="11">user_achievements</text>
+      <text x="670" y="268" font-size="10" fill="#999">user_id (FK) + achievement_id (FK) → PK</text>
+
+      <!-- Relationship arrows -->
+      <path d="M 160 180 L 250 220" class="arrow" stroke="#3498db" stroke-opacity="0.5"/>
+      <path d="M 500 195 L 430 220" class="arrow" stroke="#3498db" stroke-opacity="0.5"/>
+      <path d="M 160 180 L 700 250" class="arrow" stroke="#f5c518" stroke-opacity="0.3" stroke-dasharray="4,3"/>
+      <path d="M 800 140 L 800 220" class="arrow" stroke="#f5c518" stroke-opacity="0.4"/>
+    </svg>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- XP TABLE                                     -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="dep-section">
+    <h2>⭐ XP Economy</h2>
+    <svg viewBox="0 0 1000 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Bars -->
+      <rect x="60" y="40" width="100" height="120" fill="rgba(245,197,24,0.15)" class="box" stroke="#f5c518" stroke-opacity="0.3"/>
+      <text x="110" y="95" class="box-icon">⌨️</text>
+      <text x="110" y="115" class="box-label" font-size="11">Typed ✓</text>
+      <text x="110" y="135" class="box-label" fill="#f5c518" font-size="18">10</text>
+      <text x="110" y="150" class="box-sub">XP</text>
+
+      <rect x="190" y="20" width="100" height="140" fill="rgba(233,69,96,0.15)" class="box" stroke="#e94560" stroke-opacity="0.3"/>
+      <text x="240" y="75" class="box-icon">🎤</text>
+      <text x="240" y="95" class="box-label" font-size="11">Voice ✓</text>
+      <text x="240" y="120" class="box-label" fill="#e94560" font-size="22">20</text>
+      <text x="240" y="135" class="box-sub">XP (2×!)</text>
+
+      <rect x="320" y="10" width="100" height="150" fill="rgba(62,207,142,0.15)" class="box" stroke="#3ecf8e" stroke-opacity="0.3"/>
+      <text x="370" y="60" class="box-icon">🎤⌨️</text>
+      <text x="370" y="82" class="box-label" font-size="11">Both ✓</text>
+      <text x="370" y="108" class="box-label" fill="#3ecf8e" font-size="24">25</text>
+      <text x="370" y="125" class="box-sub">XP</text>
+
+      <rect x="450" y="80" width="100" height="80" fill="rgba(255,255,255,0.05)" class="box" stroke="rgba(255,255,255,0.15)"/>
+      <text x="500" y="110" class="box-icon">❌</text>
+      <text x="500" y="130" class="box-label" font-size="11">Wrong</text>
+      <text x="500" y="148" class="box-label" fill="#888" font-size="16">5 XP</text>
+
+      <!-- Bonuses -->
+      <rect x="600" y="30" width="160" height="50" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.2"/>
+      <text x="680" y="55" class="box-label" font-size="11">🔥 Streak: 10×n XP</text>
+      <text x="680" y="72" class="box-sub">48h grace period</text>
+
+      <rect x="600" y="95" width="160" height="50" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.2"/>
+      <text x="680" y="120" class="box-label" font-size="11">☀️ Daily first: +15</text>
+      <text x="680" y="137" class="box-sub">Per calendar day (CH)</text>
+
+      <rect x="790" y="30" width="160" height="50" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.2"/>
+      <text x="870" y="55" class="box-label" font-size="11">🏁 Session: +30</text>
+      <text x="870" y="72" class="box-sub">Complete 10 questions</text>
+
+      <rect x="790" y="95" width="160" height="50" fill="rgba(245,197,24,0.08)" class="box" stroke="#f5c518" stroke-opacity="0.2"/>
+      <text x="870" y="120" class="box-label" font-size="11">🏅 Achievements</text>
+      <text x="870" y="137" class="box-sub">50–1000 XP bonus</text>
+    </svg>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- DIALECT COVERAGE                             -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="dep-section">
+    <h2>🗺️ Dialect Coverage</h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px,1fr)); gap:10px; margin-top:16px;">
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🏙️</div><div class="value" style="font-size:1rem;color:#e94560">Züritüütsch</div><div class="label">Zürich</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🐻</div><div class="value" style="font-size:1rem;color:#3ecf8e">Bärndütsch</div><div class="label">Bern</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🎭</div><div class="value" style="font-size:1rem;color:#3498db">Baseldytsch</div><div class="label">Basel</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">⛰️</div><div class="value" style="font-size:1rem;color:#f5c518">Lozärndütsch</div><div class="label">Luzern</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🍎</div><div class="value" style="font-size:0.9rem;color:#e94560">Sanggaller</div><div class="label">St. Gallen</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🦌</div><div class="value" style="font-size:0.9rem;color:#3ecf8e">Bündner</div><div class="label">Graubünden</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🏔️</div><div class="value" style="font-size:0.9rem;color:#f5c518">Walliser</div><div class="label">Wallis</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🦅</div><div class="value" style="font-size:0.9rem;color:#3498db">Aargauer</div><div class="label">Aargau</div></div>
+      <div class="status-card" style="padding:14px"><div class="icon" style="font-size:1.4rem">🌍</div><div class="value" style="font-size:1rem;color:#888">Anderi</div><div class="label">Other</div></div>
+    </div>
+  </div>
+
+  <p style="text-align:center;color:#444;margin-top:48px;font-size:0.8rem">
+    Schwizerdütsch Quiz — SwissKeyboard · Architecture Visualization · Generated 2026-03-19
+  </p>
+</div>
+</body>
+</html>

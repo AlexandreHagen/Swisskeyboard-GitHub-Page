@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-sk-bg text-sk-text-body font-sans min-h-screen leading-relaxed;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-sk-text-primary font-bold leading-tight;
+  }
+  ::selection {
+    background: rgba(0, 0, 0, 0.08);
+    color: #0a0a0a;
+  }
+}
+
+@layer components {
+  /* Primary button — black fill */
+  .btn-primary {
+    @apply bg-sk-text-primary text-sk-bg font-medium py-3 px-6 border border-sk-text-primary
+           transition-all duration-150 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed;
+    border-radius: 6px;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply opacity-80;
+  }
+
+  /* Secondary button — outlined */
+  .btn-secondary {
+    @apply bg-sk-surface text-sk-text-primary font-medium py-3 px-6 border border-sk-border
+           transition-all duration-150;
+    border-radius: 6px;
+  }
+  .btn-secondary:hover {
+    @apply border-sk-text-muted bg-sk-surface-hover;
+  }
+
+  /* Card — bordered surface */
+  .card {
+    @apply bg-sk-surface border border-sk-border p-6;
+    border-radius: 10px;
+  }
+
+  /* Input field */
+  .input-field {
+    @apply w-full bg-sk-surface border border-sk-border px-4 py-3 text-sk-text-primary
+           placeholder-sk-text-faint focus:outline-none focus:border-sk-text-muted
+           transition-colors duration-150;
+    border-radius: 6px;
+  }
+
+  /* Mono label — small uppercase tracking */
+  .label-mono {
+    @apply font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-sk-text-muted;
+  }
+
+  /* Tag / badge */
+  .tag {
+    @apply inline-flex items-center gap-1 px-3 py-1 text-xs font-medium border border-sk-border;
+    border-radius: 6px;
+  }
+  .tag-filled {
+    @apply bg-sk-text-primary text-sk-bg border-sk-text-primary;
+  }
+
+  /* VU meter bars */
+  .vu-bar {
+    @apply w-1.5 bg-sk-text-primary rounded-full transition-all duration-75;
+  }
+}
