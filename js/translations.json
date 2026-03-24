@@ -7,7 +7,8 @@
     },
     "nav": {
       "brand": "SwissKeyboard",
-      "download": "Download"
+      "download": "Download",
+      "quiz": "Quiz"
     },
     "hero": {
       "title": "Hör uf tippe. Fang a rede.",
@@ -264,7 +265,8 @@
     },
     "nav": {
       "brand": "SwissKeyboard",
-      "download": "Télécharger"
+      "download": "Télécharger",
+      "quiz": "Quiz"
     },
     "hero": {
       "title": "Arrête de taper. Commence à parler.",
@@ -521,7 +523,8 @@
     },
     "nav": {
       "brand": "SwissKeyboard",
-      "download": "Scarica"
+      "download": "Scarica",
+      "quiz": "Quiz"
     },
     "hero": {
       "title": "Smetti di digitare. Inizia a parlare.",
@@ -778,7 +781,8 @@
     },
     "nav": {
       "brand": "SwissKeyboard",
-      "download": "Telechargiar"
+      "download": "Telechargiar",
+      "quiz": "Quiz"
     },
     "hero": {
       "title": "Smetta da tippar. Cumenza a discurrer.",
@@ -1035,7 +1039,8 @@
     },
     "nav": {
       "brand": "SwissKeyboard",
-      "download": "Download"
+      "download": "Download",
+      "quiz": "Quiz"
     },
     "hero": {
       "title": "Stop Typing. Start Talking.",

@@ -1,0 +1,68 @@
+name: Deploy Site + Quiz
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: quiz/package-lock.json
+
+      - name: Install quiz dependencies
+        run: npm ci
+        working-directory: quiz
+
+      - name: Build quiz SPA
+        run: npm run build
+        working-directory: quiz
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Assemble deploy directory
+        run: |
+          mkdir -p _site/quiz
+
+          # Copy main static site (everything except build artifacts, node_modules, and dotfiles)
+          for f in index.html privacy.html styles.css script.js favicon.svg robots.txt sitemap.xml CNAME; do
+            [ -f "$f" ] && cp "$f" _site/
+          done
+          for d in js components; do
+            [ -d "$d" ] && cp -r "$d" _site/
+          done
+
+          # Copy quiz build output into /quiz/ subpath
+          cp -r quiz-dist/* _site/quiz/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
