@@ -12,7 +12,7 @@
     
     let translations = {};
     let currentLanguage = DEFAULT_LANGUAGE;
-    const TRANSLATIONS_VERSION = '2026-03-19-1';
+    const TRANSLATIONS_VERSION = '2026-02-07-1';
 
     /**
      * Initialize the i18n system
