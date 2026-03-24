@@ -47,7 +47,6 @@
         </div>
         <div class="brand-mark" id="brandMark" data-text="SwissKeyboard" data-i18n="nav.brand">SwissKeyboard</div>
     </a>
-    <a href="/quiz/" class="quiz-link" data-i18n="nav.quiz">Quiz</a>
     <nav class="language-switcher" id="language-switcher" aria-label="Language selection"></nav>
 </header>
 
@@ -136,33 +135,6 @@
 .minimal-header.scrolled-far .brand-container {
     opacity: 0.7;
     transform: scale(0.9);
-}
-
-/* Quiz Link */
-.quiz-link {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: auto;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: var(--weight-semibold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--color-text-primary);
-    padding: 10px 20px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    transition: all 150ms ease;
-}
-
-.quiz-link:hover {
-    border-color: var(--color-text-primary);
-    background: var(--color-text-primary);
-    color: var(--color-bg);
 }
 
 /* Language Switcher */
@@ -328,11 +300,6 @@
     .brand-mark {
         font-size: 10px;
         padding: 8px 12px;
-    }
-
-    .quiz-link {
-        font-size: 10px;
-        padding: 8px 14px;
     }
 
     .language-switcher {
